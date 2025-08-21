@@ -3,50 +3,33 @@ using System.Collections.Generic;
 
 class FamilyMember
 {
-    public string Name { get; set; }
-    public List<FamilyMember> Children { get; set; }
+    public string name;
+    public List<FamilyMember> children;
 
     public FamilyMember(string name)
     {
-        Name = name;
-        Children = new List<FamilyMember>();
-    }
-
-    public void AddChild(FamilyMember child)
-    {
-        Children.Add(child);
+        this.name = name;
+        this.children = new List<FamilyMember>();
     }
 }
 
 class FamilyTree
 {
-    private FamilyMember root;
+    private FamilyMember firstDude;  
 
     public FamilyTree(string rootName)
     {
-        root = new FamilyMember(rootName);
+        firstDude = new FamilyMember(rootName);
     }
 
-    // Find a member in the tree (recursive)
-    private FamilyMember FindMember(FamilyMember node, string name)
-    {
-        if (node == null) return null;
-        if (node.Name == name) return node;
 
-        foreach (var child in node.Children)
-        {
-            var found = FindMember(child, name);
-            if (found != null) return found;
-        }
-        return null;
-    }
 
     public void AddChild(string parentName, string childName)
     {
-        var parent = FindMember(root, parentName);
+        var parent = FindMember(parentName);
         if (parent != null)
         {
-            parent.AddChild(new FamilyMember(childName));
+            parent.children.Add(new FamilyMember(childName));
             Console.WriteLine($"{childName} added as child of {parentName}");
         }
         else
@@ -57,34 +40,53 @@ class FamilyTree
 
     public void PrintChildren(string parentName)
     {
-        var parent = FindMember(root, parentName);
-        if (parent != null)
-        {
-            Console.WriteLine($"Children of {parentName}:");
-            foreach (var child in parent.Children)
-                Console.WriteLine($"- {child.Name}");
-        }
-        else
+        var parent = FindMember(parentName);
+        if (parent == null)
         {
             Console.WriteLine($"Parent {parentName} not found.");
+            return;
+        }
+
+        Console.WriteLine($"Children of {parentName}:");
+        foreach (var c in parent.children)
+            Console.WriteLine($"- {c.name}");
+    }
+
+    public void PrintAllMembers()
+    {
+        if (firstDude == null) return;
+
+        Queue<FamilyMember> queue = new Queue<FamilyMember>();
+        queue.Enqueue(firstDude);
+
+        Console.WriteLine("Family Tree Members:");
+        while (queue.Count > 0)
+        {
+            FamilyMember current = queue.Dequeue();
+            Console.WriteLine(current.name);
+
+            foreach (var child in current.children)
+                queue.Enqueue(child);
         }
     }
 
-    public void PrintFamilyTree()
+
+    public FamilyMember FindMember(string name)
     {
-        Console.WriteLine("\nFamily Tree (Level Order):");
-        Queue<FamilyMember> queue = new Queue<FamilyMember>();
-        queue.Enqueue(root);
+        return FindMember(firstDude, name);
+    }
 
-        while (queue.Count > 0)
+    private FamilyMember FindMember(FamilyMember node, string target)
+    {
+        if (node == null) return null;
+        if (node.name == target) return node;
+
+        foreach (var child in node.children)
         {
-            var member = queue.Dequeue();
-            Console.Write($"{member.Name} ");
-
-            foreach (var child in member.Children)
-                queue.Enqueue(child);
+            var found = FindMember(child, target);
+            if (found != null) return found;
         }
-        Console.WriteLine();
+        return null;
     }
 }
 
@@ -101,6 +103,6 @@ class Program
         tree.AddChild("Parent2", "Child3");
 
         tree.PrintChildren("Parent1");
-        tree.PrintFamilyTree();
+        tree.PrintAllMembers(); 
     }
 }
